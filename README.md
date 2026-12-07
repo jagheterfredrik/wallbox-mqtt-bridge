@@ -38,6 +38,8 @@ This open-source project connects your Wallbox charger fully locally to Home Ass
 | Lock | lock | ✓ |
 | Max charging current | number (6 A – max) | ✓ |
 | Halo brightness | number (0–100 %) | ✓ |
+| Auto-lock | switch | ✓ |
+| Auto-lock time | number (1–3600 s) | ✓ |
 
 ### Power Boost (optional, `power_boost_enabled = true`)
 
