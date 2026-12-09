@@ -97,14 +97,7 @@ func getEntities(w *wallbox.Wallbox) map[string]Entity {
 		"auto_lock_time": {
 			Component: "number",
 			Setter:    func(val string) { w.SetAutoLockTime(strToInt(val)) },
-			Getter: func() string {
-				// Skip 0 (the column default, and the value before the first
-				// poll): Home Assistant rejects it as below min.
-				if t := w.AutoLockTime(); t > 0 {
-					return fmt.Sprint(t)
-				}
-				return ""
-			},
+			Getter:    func() string { return fmt.Sprint(w.AutoLockTime()) },
 			Config: map[string]string{
 				"name":                "Auto-lock time",
 				"min":                 "1",
