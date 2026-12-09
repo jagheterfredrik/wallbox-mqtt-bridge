@@ -89,7 +89,11 @@ func RunBridge(configPath string) {
 			fmt.Println("Warning: ignoring set command for unknown/read-only entity:", field)
 			return
 		}
-		payload := string(msg.Payload())
+		payload, ok := validPayload(entity, string(msg.Payload()))
+		if !ok {
+			fmt.Println("Warning: ignoring invalid set command for", field+":", payload)
+			return
+		}
 		fmt.Println("Setting", field, payload)
 		entity.Setter(payload)
 	}

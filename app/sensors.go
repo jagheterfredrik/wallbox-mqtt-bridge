@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 
 	"github.com/jagheterfredrik/wallbox-mqtt-bridge/app/ratelimit"
@@ -38,6 +39,36 @@ func readingPayload(v float64, state wallbox.ReadingState) string {
 		return "None"
 	}
 	return fmt.Sprint(v)
+}
+
+// validPayload checks a command payload against the entity's own discovery
+// config and returns it in the form the setter expects. Switches and locks
+// accept only their on/off (lock/unlock) payloads. Numbers must parse and lie
+// within min..max, using Home Assistant's defaults (1..100) when unset; a
+// fractional value is rounded to the nearest integer.
+func validPayload(e Entity, payload string) (string, bool) {
+	switch e.Component {
+	case "switch":
+		return payload, payload == e.Config["payload_on"] || payload == e.Config["payload_off"]
+	case "lock":
+		return payload, payload == e.Config["payload_lock"] || payload == e.Config["payload_unlock"]
+	case "number":
+		lo, hi := 1.0, 100.0
+		if v, ok := e.Config["min"]; ok {
+			lo = strToFloat(v)
+		}
+		if v, ok := e.Config["max"]; ok {
+			hi = strToFloat(v)
+		}
+		f, err := strconv.ParseFloat(payload, 64)
+		f = math.Round(f)
+		// Written as !(in range) so NaN is rejected too.
+		if err != nil || !(f >= lo && f <= hi) {
+			return payload, false
+		}
+		return strconv.Itoa(int(f)), true
+	}
+	return payload, true
 }
 
 func strToFloat(val string) float64 {
