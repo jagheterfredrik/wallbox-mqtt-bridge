@@ -710,6 +710,18 @@ func (w *Wallbox) MaxChargingCurrent() int {
 	return w.Data.SQL.MaxChargingCurrent
 }
 
+func (w *Wallbox) AutoLock() int {
+	w.dataMu.RLock()
+	defer w.dataMu.RUnlock()
+	return w.Data.SQL.AutoLock
+}
+
+func (w *Wallbox) AutoLockTime() int {
+	w.dataMu.RLock()
+	defer w.dataMu.RUnlock()
+	return w.Data.SQL.AutoLockTime
+}
+
 // ReadingState says whether a measurement can be shown.
 type ReadingState int
 
