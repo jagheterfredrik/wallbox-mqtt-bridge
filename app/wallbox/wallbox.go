@@ -24,6 +24,8 @@ type DataCache struct {
 		ChargingEnable           int     `db:"charging_enable"`
 		MaxChargingCurrent       int     `db:"max_charging_current"`
 		HaloBrightness           int     `db:"halo_brightness"`
+		AutoLock                 int     `db:"auto_lock"`
+		AutoLockTime             int     `db:"auto_lock_time"`
 		CumulativeAddedEnergy    float64 `db:"cumulative_added_energy"`
 		AddedRange               float64 `db:"added_range"`
 		ActiveSessionEnergyTotal float64 `db:"active_session_energy_total"`
@@ -279,6 +281,8 @@ func (w *Wallbox) RefreshData() {
 		"  `wallbox_config`.`lock`," +
 		"  `wallbox_config`.`max_charging_current`," +
 		"  `wallbox_config`.`halo_brightness`," +
+		"  `wallbox_config`.`auto_lock`," +
+		"  `wallbox_config`.`auto_lock_time`," +
 		"  (SELECT `charged_energy` FROM `power_outage_values` LIMIT 1) AS cumulative_added_energy," +
 		"  IF(`active_session`.`unique_id` != 0," +
 		"    FLOOR(`active_session`.`charged_range`)," +
@@ -393,6 +397,18 @@ func (w *Wallbox) SetMaxChargingCurrent(current int) {
 func (w *Wallbox) SetHaloBrightness(brightness int) {
 	if _, err := w.sqlClient.Exec("UPDATE `wallbox_config` SET `halo_brightness`=?", brightness); err != nil {
 		fmt.Println("SQL error in SetHaloBrightness:", err)
+	}
+}
+
+func (w *Wallbox) SetAutoLock(enable int) {
+	if _, err := w.sqlClient.Exec("UPDATE `wallbox_config` SET `auto_lock`=?", enable); err != nil {
+		fmt.Println("SQL error in SetAutoLock:", err)
+	}
+}
+
+func (w *Wallbox) SetAutoLockTime(seconds int) {
+	if _, err := w.sqlClient.Exec("UPDATE `wallbox_config` SET `auto_lock_time`=?", seconds); err != nil {
+		fmt.Println("SQL error in SetAutoLockTime:", err)
 	}
 }
 
@@ -692,6 +708,18 @@ func (w *Wallbox) MaxChargingCurrent() int {
 	w.dataMu.RLock()
 	defer w.dataMu.RUnlock()
 	return w.Data.SQL.MaxChargingCurrent
+}
+
+func (w *Wallbox) AutoLock() int {
+	w.dataMu.RLock()
+	defer w.dataMu.RUnlock()
+	return w.Data.SQL.AutoLock
+}
+
+func (w *Wallbox) AutoLockTime() int {
+	w.dataMu.RLock()
+	defer w.dataMu.RUnlock()
+	return w.Data.SQL.AutoLockTime
 }
 
 // ReadingState says whether a measurement can be shown.

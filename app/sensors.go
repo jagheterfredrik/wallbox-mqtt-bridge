@@ -82,6 +82,32 @@ func getEntities(w *wallbox.Wallbox) map[string]Entity {
 				"icon":                        "mdi:map-marker-distance",
 			},
 		},
+		"auto_lock": {
+			Component: "switch",
+			Setter:    func(val string) { w.SetAutoLock(strToInt(val)) },
+			Getter:    func() string { return fmt.Sprint(w.AutoLock()) },
+			Config: map[string]string{
+				"name":            "Auto-lock",
+				"payload_on":      "1",
+				"payload_off":     "0",
+				"icon":            "mdi:lock-clock",
+				"entity_category": "config",
+			},
+		},
+		"auto_lock_time": {
+			Component: "number",
+			Setter:    func(val string) { w.SetAutoLockTime(strToInt(val)) },
+			Getter:    func() string { return fmt.Sprint(w.AutoLockTime()) },
+			Config: map[string]string{
+				"name":                "Auto-lock time",
+				"min":                 "1",
+				"max":                 "3600",
+				"mode":                "box",
+				"unit_of_measurement": "s",
+				"device_class":        "duration",
+				"entity_category":     "config",
+			},
+		},
 		"cable_connected": {
 			Component: "binary_sensor",
 			Getter:    func() string { return fmt.Sprint(w.CableConnected()) },
